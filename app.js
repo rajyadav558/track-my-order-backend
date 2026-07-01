@@ -1,3 +1,5 @@
+require('./db');
+
 const express = require('express')
 const app = express()
 const cors = require('cors')
@@ -23,6 +25,17 @@ const io = socketIo(server,{
 
 // <-- 2. Express APIs ke liye CORS allow kiya
 app.use(cors({origin:"*"}))
+
+// 💡 Yeh middleware lagana zaroori hai taaki Express POST request ke JSON data ko padh sake
+app.use(express.json());
+
+// 🔗 Hamare userRoutes ko jodo
+const userRoutes = require('./routes/userRoutes');
+const locationRoutes = require('./routes/locationRoutes')
+const productRoutes = require('./routes/productRoutes');
+app.use('/api', userRoutes); // Ab saare routes '/api/register' jaise banenge
+app.use('/api',locationRoutes);
+app.use('/api', productRoutes);
 
 // 4. Socket Connection check karne ke liye logic
 io.on("connection",(socket)=>{
